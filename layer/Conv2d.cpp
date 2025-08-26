@@ -61,7 +61,7 @@ std::vector<int> Conv2d::run(const std::vector<int>& input, int inputWidth, int 
 }
 
 void Conv2d::execute() {
-    const auto& inputNode = getInputs();
+    const auto& inputNode = getInputNodes();
 
     // 验证输入节点数量
     if (inputNode.size() != 1) {

@@ -29,7 +29,7 @@ std::vector<int> Softmax::run(const std::vector<int>& input) {
 }
 
 void Softmax::execute() {
-    const auto& inputNode = getInputs();
+    const auto& inputNode = getInputNodes();
     if (inputNode.size() != 1) {
         throw std::runtime_error("Conv2d must have exactly one input node");
     }
