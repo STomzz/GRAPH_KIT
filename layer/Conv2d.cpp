@@ -2,11 +2,12 @@
 #include <cmath>
 #include <stdexcept>
 
-Conv2d::Conv2d(int kernelSize,
-               const std::vector<std::vector<int>>& kernel,
+template<typename T>
+Conv2d<T>::Conv2d(int kernelSize,
+               const std::vector<std::vector<T>>& kernel,
                int stride,
                int padding)
-    : BaseNode(), kernelSize_(kernelSize), stride_(stride), padding_(padding), kernel_(kernel) {
+    : BaseNode<T>(), kernelSize_(kernelSize), stride_(stride), padding_(padding), kernel_(kernel) {
     // if (inputNode.size() != 1) {
     //     throw std::invalid_argument("Conv2d must have exactly one input");
     // }
@@ -22,13 +23,14 @@ Conv2d::Conv2d(int kernelSize,
     }
 }
 
-std::vector<int> Conv2d::run(const std::vector<int>& input, int inputWidth, int inputHeight) {
+template<typename T>
+std::vector<T> Conv2d<T>::run(const std::vector<T>& input, int inputWidth, int inputHeight) {
     // 计算填充后的尺寸
     int paddedWidth = inputWidth + 2 * padding_;
     int paddedHeight = inputHeight + 2 * padding_;
 
     // 创建填充后的输入
-    std::vector<std::vector<int>> paddedInput(paddedHeight, std::vector<int>(paddedWidth, 0));
+    std::vector<std::vector<T>> paddedInput(paddedHeight, std::vector<T>(paddedWidth, 0));
     for (int i = 0; i < inputHeight; ++i) {
         for (int j = 0; j < inputWidth; ++j) {
             paddedInput[i + padding_][j + padding_] = input[i * inputWidth + j];
@@ -41,12 +43,12 @@ std::vector<int> Conv2d::run(const std::vector<int>& input, int inputWidth, int 
     if (outputWidth <= 0 || outputHeight <= 0) {
         throw std::runtime_error("Invalid output dimensions after convolution");
     }
-    std::vector<int> output(outputWidth * outputHeight, 0);
+    std::vector<T> output(outputWidth * outputHeight, 0);
 
     // 执行卷积
     for (int i = 0; i < outputHeight; ++i) {
         for (int j = 0; j < outputWidth; ++j) {
-            int sum = 0;
+            T sum = 0;
             for (int k = 0; k < kernelSize_; ++k) {
                 for (int l = 0; l < kernelSize_; ++l) {
                     int inputX = j * stride_ + l;
@@ -60,8 +62,9 @@ std::vector<int> Conv2d::run(const std::vector<int>& input, int inputWidth, int 
     return output;
 }
 
-void Conv2d::execute() {
-    const auto& inputNode = getInputNodes();
+template<typename T>
+void Conv2d<T>::execute() {
+    const auto& inputNode = this->getInputNodes();
 
     // 验证输入节点数量
     if (inputNode.size() != 1) {
@@ -81,6 +84,10 @@ void Conv2d::execute() {
 
     auto result = run(inputData, inputSize, inputSize);
 
-    std::lock_guard<std::mutex> lock(outputMutex_);
-    output_ = std::move(result);
+    std::lock_guard<std::mutex> lock(this->outputMutex_);
+    this->output_ = std::move(result);
 }
+
+// 显式实例化，支持int和float类型
+template class Conv2d<int>;
+template class Conv2d<float>;

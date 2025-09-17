@@ -2,11 +2,12 @@
 #include "BaseNode.h"
 #include <vector>
 
-class Conv2d : public BaseNode
+template<typename T>
+class Conv2d : public BaseNode<T>
 {
 public:
     Conv2d(int kernelSize,
-           const std::vector<std::vector<int>> &kernel,
+           const std::vector<std::vector<T>> &kernel,
            int stride = 1,
            int padding = 0);
 
@@ -16,8 +17,12 @@ private:
     int kernelSize_;
     int stride_;
     int padding_;
-    std::vector<std::vector<int>> kernel_;
+    std::vector<std::vector<T>> kernel_;
 
     // 辅助函数：执行卷积操作
-    std::vector<int> run(const std::vector<int> &input, int inputWidth, int inputHeight);
+    std::vector<T> run(const std::vector<T> &input, int inputWidth, int inputHeight);
 };
+
+// 声明int和float类型的特化
+using Conv2dInt = Conv2d<int>;
+using Conv2dFloat = Conv2d<float>;

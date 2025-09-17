@@ -4,11 +4,13 @@
 #include <numeric>
 #include <stdexcept>
 
-Softmax::Softmax() : BaseNode() {}
+template<typename T>
+Softmax<T>::Softmax() : BaseNode<T>() {}
 
-std::vector<int> Softmax::run(const std::vector<int>& input) {
+template<typename T>
+std::vector<T> Softmax<T>::run(const std::vector<T>& input) {
     // 为了防止数值溢出，先减去最大值
-    int maxVal = *std::max_element(input.begin(), input.end());
+    T maxVal = *std::max_element(input.begin(), input.end());
 
     // 计算指数
     std::vector<double> expValues(input.size());
@@ -19,19 +21,20 @@ std::vector<int> Softmax::run(const std::vector<int>& input) {
     // 计算总和
     double sumExp = std::accumulate(expValues.begin(), expValues.end(), 0.0);
 
-    // 计算softmax并转换回int（这里简化处理，实际应用中可能需要浮点数）
-    std::vector<int> result(input.size());
+    // 计算softmax
+    std::vector<T> result(input.size());
     for (size_t i = 0; i < input.size(); ++i) {
-        result[i] = static_cast<int>(expValues[i] / sumExp * 1000);  // 放大1000倍以便用int表示
+        result[i] = static_cast<T>(expValues[i] / sumExp);
     }
 
     return result;
 }
 
-void Softmax::execute() {
-    const auto& inputNode = getInputNodes();
+template<typename T>
+void Softmax<T>::execute() {
+    const auto& inputNode = this->getInputNodes();
     if (inputNode.size() != 1) {
-        throw std::runtime_error("Conv2d must have exactly one input node");
+        throw std::runtime_error("Softmax must have exactly one input node");
     }
     const auto& inputData = inputNode[0]->getOutput();
     if (inputData.empty()) {
@@ -40,6 +43,10 @@ void Softmax::execute() {
 
     auto result = run(inputData);
 
-    std::lock_guard<std::mutex> lock(outputMutex_);
-    output_ = std::move(result);
+    std::lock_guard<std::mutex> lock(this->outputMutex_);
+    this->output_ = std::move(result);
 }
+
+// 显式实例化，支持int和float类型
+template class Softmax<int>;
+template class Softmax<float>;

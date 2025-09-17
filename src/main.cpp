@@ -11,11 +11,11 @@ int main() {
     // try
     // {
     //     std::vector<int> data = {1, 2, 3, 4, 5};
-    //     auto *inputNode = new InputNode(data);
-    //     auto *node1 = new MultiplyBy2Node();
-    //     auto *node2 = new AddNode();
+    //     auto *inputNode = new InputNode<int>(data);
+    //     auto *node1 = new MultiplyBy2Node<int>();
+    //     auto *node2 = new AddNode<int>();
 
-    //     GraphStream &graph = GraphStream::getInstance();
+    //     GraphStream<int> &graph = GraphStream<int>::getInstance();
     //     graph.addDependency(node1, inputNode);
     //     graph.addDependency(node2, inputNode);
     //     graph.addDependency(node2, node1);
@@ -42,19 +42,19 @@ int main() {
         // 创建输入数据（示例使用1D数据，实际应根据Conv2D需求调整）4x4
         std::vector<int> data1 = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
         std::vector<int> data2 = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
-        auto* inputNode1 = new InputNode(data1);
-        auto* inputNode2 = new InputNode(data2);
-        auto* multiNode = new MultiplyBy2Node();
-        auto* addNode = new AddNode();
+        auto* inputNode1 = new InputNode<int>(data1);
+        auto* inputNode2 = new InputNode<int>(data2);
+        auto* multiNode = new MultiplyBy2Node<int>();
+        auto* addNode = new AddNode<int>();
         // 创建Conv2D节点（参数示例，需根据实际实现调整）
         int kernelSize = 3;
         std::vector<std::vector<int>> kernel = {{1, 0, -1}, {2, 0, -2}, {1, 0, -1}};  // 3x3卷积核
-        auto* conv2dNode = new Conv2d(kernelSize, kernel, 1, 0);
+        auto* conv2dNode = new Conv2d<int>(kernelSize, kernel, 1, 0);
 
         // 创建softmax节点
-        auto* softmaxNode = new Softmax();
+        auto* softmaxNode = new Softmax<int>();
 
-        GraphStream& graph = GraphStream::getInstance();
+        GraphStream<int>& graph = GraphStream<int>::getInstance();
         graph.addDependency(multiNode, inputNode1);
         graph.addDependency(addNode, inputNode1);
         graph.addDependency(addNode, inputNode2);

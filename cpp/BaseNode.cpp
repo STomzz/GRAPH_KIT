@@ -1,26 +1,36 @@
 #include "BaseNode.h"
 
-BaseNode::BaseNode() {}
+template<typename T>
+BaseNode<T>::BaseNode() {}
 
-const std::vector<BaseNode*>& BaseNode::getInputNodes() const {
+template<typename T>
+const std::vector<BaseNode<T>*>& BaseNode<T>::getInputNodes() const {
     return inputs_;
 }
 
-void BaseNode::setRemainDependencies(int num) {
+template<typename T>
+void BaseNode<T>::setRemainDependencies(int num) {
     remaining_dependencies.store(num);
 }
 
-bool BaseNode::isReady() {
+template<typename T>
+bool BaseNode<T>::isReady() {
     // 修改为原子操作，确保线程安全
     return remaining_dependencies.fetch_sub(1) == 1;
 }
 
-const std::vector<int>& BaseNode::getOutput() const {
+template<typename T>
+const std::vector<T>& BaseNode<T>::getOutput() const {
     std::lock_guard<std::mutex> lock(outputMutex_);
     return output_;
 }
 
-void BaseNode::addInput(BaseNode* input) {
+template<typename T>
+void BaseNode<T>::addInput(BaseNode<T>* input) {
     if (input)
         inputs_.emplace_back(input);
 }
+
+// 显式实例化，支持int和float类型
+template class BaseNode<int>;
+template class BaseNode<float>;

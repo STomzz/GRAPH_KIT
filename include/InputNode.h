@@ -1,11 +1,17 @@
 #include "BaseNode.h"
 
 #pragma once
-class InputNode : public BaseNode{
+
+template<typename T>
+class InputNode : public BaseNode<T> {
 public:
-    explicit InputNode(std::vector<int>& data);
+    explicit InputNode(std::vector<T>& data);
     void execute() override;
 
 private:
-    std::vector<int> data_;
+    std::vector<T> data_;
 };
+
+// 声明int和float类型的特化
+using InputNodeInt = InputNode<int>;
+using InputNodeFloat = InputNode<float>;

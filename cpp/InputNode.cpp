@@ -1,10 +1,16 @@
 #include "InputNode.h"
 
-InputNode::InputNode(std::vector<int>& data) : BaseNode(), data_(data){}
+template<typename T>
+InputNode<T>::InputNode(std::vector<T>& data) : BaseNode<T>(), data_(data) {}
 
-void InputNode::execute(){
-    std::lock_guard<std::mutex> lock(outputMutex_);
-    output_ = data_;
+template<typename T>
+void InputNode<T>::execute() {
+    std::lock_guard<std::mutex> lock(this->outputMutex_);
+    this->output_ = data_;
 }
+
+// 显式实例化，支持int和float类型
+template class InputNode<int>;
+template class InputNode<float>;
 
 

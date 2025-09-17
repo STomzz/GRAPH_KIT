@@ -1,11 +1,13 @@
 #include "Graph_stream.h"
 
-GraphStream& GraphStream::getInstance() {
-    static GraphStream instance;
+template<typename T>
+GraphStream<T>& GraphStream<T>::getInstance() {
+    static GraphStream<T> instance;
     return instance;
 }
 
-GraphStream::~GraphStream() {
+template<typename T>
+GraphStream<T>::~GraphStream() {
     // waitForCompletion();
     for (auto& node : nodes_) {
         delete node;
@@ -17,7 +19,8 @@ GraphStream::~GraphStream() {
     inDegree_.clear();
 }
 
-void GraphStream::addNode(BaseNode* node) {
+template<typename T>
+void GraphStream<T>::addNode(BaseNode<T>* node) {
     if (!node) {
         throw std::invalid_argument("Node cannot be null");
     }
@@ -28,7 +31,8 @@ void GraphStream::addNode(BaseNode* node) {
     }
 }
 
-void GraphStream::addDependency(BaseNode* current_node, BaseNode* dependent_input_node) {
+template<typename T>
+void GraphStream<T>::addDependency(BaseNode<T>* current_node, BaseNode<T>* dependent_input_node) {
     if (!current_node || !dependent_input_node) {
         throw std::invalid_argument("Nodes cannot be null");
     }
@@ -43,7 +47,8 @@ void GraphStream::addDependency(BaseNode* current_node, BaseNode* dependent_inpu
     }
 }
 
-void GraphStream::startNodeExecution(BaseNode* node) {
+template<typename T>
+void GraphStream<T>::startNodeExecution(BaseNode<T>* node) {
     // 确保线程池只初始化一次
     if (!threadPool_) {
         threadPool_ = std::make_unique<ThreadPoolInterface>(4);
@@ -82,7 +87,8 @@ void GraphStream::startNodeExecution(BaseNode* node) {
     threadPool_->enqueue(std::move(task));
 }
 
-void GraphStream::execute() {
+template<typename T>
+void GraphStream<T>::execute() {
     std::lock_guard<std::mutex> lock(nodes_mutex);
     for (const auto& [node, degree] : inDegree_) {
         node->setRemainDependencies(degree);
@@ -94,13 +100,19 @@ void GraphStream::execute() {
     }
 }
 
-void GraphStream::waitForCompletion() {
+template<typename T>
+void GraphStream<T>::waitForCompletion() {
     std::unique_lock<std::mutex> lock(completed_mutex);
     cv.wait(lock, [this]() {
         std::lock_guard<std::mutex> nodes_lock(nodes_mutex);
         return completed_node_count == nodes_.size(); });
 }
 
-std::vector<int> GraphStream::getOutput(BaseNode* node) {
+template<typename T>
+std::vector<T> GraphStream<T>::getOutput(BaseNode<T>* node) {
     return node->getOutput();
 }
+
+// 显式实例化，支持int和float类型
+template class GraphStream<int>;
+template class GraphStream<float>;

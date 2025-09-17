@@ -2,7 +2,8 @@
 #include <vector>
 #include "BaseNode.h"
 
-class Softmax : public BaseNode {
+template<typename T>
+class Softmax : public BaseNode<T> {
    public:
     Softmax();
 
@@ -10,5 +11,9 @@ class Softmax : public BaseNode {
 
    private:
     // 辅助函数：执行softmax操作
-    std::vector<int> run(const std::vector<int>& input);
+    std::vector<T> run(const std::vector<T>& input);
 };
+
+// 声明int和float类型的特化
+using SoftmaxInt = Softmax<int>;
+using SoftmaxFloat = Softmax<float>;
